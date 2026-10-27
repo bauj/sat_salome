@@ -35,15 +35,13 @@ def set_DASSAULT_license(env, version):
   except Exception as e:
     return
   env.add_comment("DASSAULT MeshGems KeyGenerator based License")
+  env.add_comment("MeshGems path condition")
   if platform.system() == "Windows" :
     license_file_name=license_file_prefix + '-' + version + '.dll'
   else:
     license_file_name=license_file_prefix + '-' + version + '-' + linux_dist + '.so'
 
-  if not os.path.exists(license_file_name):
-     print("\nWARNING : DASSAULT license file %s not found!" % license_file_name) 
-
-  env.set('SALOME_MG_KEYGEN_LIB_PATH', license_file_name)
+  env.set("SALOME_MG_KEYGEN_LIB_PATH", "str(licence_path)" + license_file_name)
   return
 
 def set_env_build(env, prereq_dir, version):
