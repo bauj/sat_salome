@@ -30,19 +30,7 @@ if [ -f constraints.txt ]; then
 else
     echo "WARNING: no constraints.txt in this salome-agent-gui checkout, dependencies are not pinned"
 fi
-# The documentation modes (raglib) add about 2 GB; SALOME_AGENT_GUI_RAG=0 leaves them out.
-if [ "${SALOME_AGENT_GUI_RAG:-1}" = 0 ]; then
-    ${PRODUCT_INSTALL}/bin/pip3 install --cache-dir=${PIP_CACHE} ${CONSTRAINTS} ./salome-agent .
-else
-    # CPU-only torch first: from PyPI, pip would pull several GB of CUDA wheels.
-    ${PRODUCT_INSTALL}/bin/pip3 install --cache-dir=${PIP_CACHE} torch \
-        --index-url https://download.pytorch.org/whl/cpu
-    if [ $? -ne 0 ]; then
-        echo "FATAL: could not install CPU-only torch"
-        exit 1
-    fi
-    ${PRODUCT_INSTALL}/bin/pip3 install --cache-dir=${PIP_CACHE} ${CONSTRAINTS} ./salome-agent '.[rag]'
-fi
+${PRODUCT_INSTALL}/bin/pip3 install --cache-dir=${PIP_CACHE} ${CONSTRAINTS} ./salome-agent .
 if [ $? -ne 0 ]; then
     echo "FATAL: could not install salome-agent-gui"
     exit 1
@@ -54,14 +42,6 @@ if [ $? -ne 0 ]; then
     echo "FATAL: the installed salome-agent-gui does not import"
     exit 6
 fi
-if [ "${SALOME_AGENT_GUI_RAG:-1}" != 0 ]; then
-    ${PRODUCT_INSTALL}/bin/python3 -I -c "from salome_agent_gui import rag_backend; rag_backend.ensure_path(); import core"
-    if [ $? -ne 0 ]; then
-        echo "FATAL: the documentation modes (raglib) do not import"
-        exit 6
-    fi
-fi
-
 cp ${SOURCE_DIR}/salome-agent-gui.sh ${PRODUCT_INSTALL}/bin/salome-agent-gui.sh
 if [ $? -ne 0 ]; then
     echo "FATAL: could not find salome-agent-gui.sh"
